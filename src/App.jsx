@@ -23,6 +23,7 @@ function App() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [currentTime, setCurrentTime] = useState(Date.now());
+  const [toastMessage, setToastMessage] = useState("");
   const [activities, setActivities] = useState([
     {
       id: 1,
@@ -55,6 +56,8 @@ function App() {
       priority: newTicket.priority
     };
     setActivities([newActivity, ...activities]);
+    setToastMessage("Ticket successfully created!");
+    setTimeout(() => setToastMessage(""), 4000);
   };
 
   return (
@@ -414,6 +417,14 @@ function App() {
         onClose={() => setIsModalOpen(false)} 
         onSubmit={handleCreateTicket}
       />
+
+      {/* Success Toast Notification */}
+      {toastMessage && (
+        <div className="fixed bottom-6 right-6 bg-green-500 text-white px-6 py-4 rounded-xl shadow-2xl flex items-center gap-3 animate-in slide-in-from-bottom-5 duration-300 z-50">
+          <span className="material-symbols-outlined text-green-100">check_circle</span>
+          <span className="font-semibold text-sm">{toastMessage}</span>
+        </div>
+      )}
     </div>
   );
 }

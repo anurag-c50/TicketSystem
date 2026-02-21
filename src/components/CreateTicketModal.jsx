@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 
 const priorities = [
   { value: 'critical', label: 'Critical' },
@@ -22,8 +22,6 @@ const CreateTicketModal = ({ isOpen, onClose, onSubmit }) => {
   });
   const [errors, setErrors] = useState({});
 
-  if (!isOpen) return null;
-
   const handleChange = (e) => {
     const { id, value } = e.target;
     const fieldName = id === 'ticket-name' ? 'ticketName' : id;
@@ -37,6 +35,30 @@ const CreateTicketModal = ({ isOpen, onClose, onSubmit }) => {
       setErrors(prev => ({ ...prev, [fieldName]: '' }));
     }
   };
+
+  const handleClose = () => {
+    setErrors({});
+    setFormData({
+      ticketName: '',
+      description: '',
+      priority: '',
+      assignee: ''
+    });
+    onClose();
+  };
+
+  // Keyboard shortcut support
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        handleClose();
+      }
+    };
+    if (isOpen) {
+      window.addEventListener('keydown', handleKeyDown);
+    }
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -56,23 +78,28 @@ const CreateTicketModal = ({ isOpen, onClose, onSubmit }) => {
 
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
+      
+      // Auto-focus first error field
+      const firstErrorField = Object.keys(newErrors)[0];
+      const idMap = {
+        ticketName: 'ticket-name',
+        description: 'description',
+        priority: 'priority',
+        assignee: 'assignee'
+      };
+      const element = document.getElementById(idMap[firstErrorField]);
+      if (element) {
+        element.focus();
+      }
     } else {
-      // Simulate form submission
-      console.log('Form submitted:', formData);
       if (onSubmit) {
         onSubmit(formData);
       }
-      onClose();
-      // Optional: reset form state here if needed
-      setFormData({
-        ticketName: '',
-        description: '',
-        priority: '',
-        assignee: ''
-      });
-      setErrors({});
+      handleClose();
     }
   };
+
+  if (!isOpen) return null;
 
   return (
     <div className="absolute inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-[2px]">
@@ -83,7 +110,8 @@ const CreateTicketModal = ({ isOpen, onClose, onSubmit }) => {
             <p className="text-sm text-slate-500 mt-1">Provide details to log the new issue.</p>
           </div>
           <button 
-            onClick={onClose}
+            type="button"
+            onClick={handleClose}
             className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors"
             aria-label="Close"
           >
@@ -91,7 +119,8 @@ const CreateTicketModal = ({ isOpen, onClose, onSubmit }) => {
           </button>
         </div>
 
-        <div className="p-6 space-y-5">
+        <form onSubmit={handleSubmit}>
+          <div className="p-6 space-y-5">
           {/* Ticket Name */}
           <div className="space-y-1.5">
             <label htmlFor="ticket-name" className="block text-sm font-semibold text-slate-700 dark:text-slate-300">
@@ -214,18 +243,20 @@ const CreateTicketModal = ({ isOpen, onClose, onSubmit }) => {
 
         <div className="px-6 py-5 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end gap-3 rounded-b-xl">
           <button 
-            onClick={onClose}
+            type="button"
+            onClick={handleClose}
             className="px-4 py-2 text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors"
           >
             Cancel
           </button>
           <button 
-            onClick={handleSubmit}
+            type="submit"
             className="px-5 py-2 text-sm font-semibold text-white bg-primary hover:bg-primary/90 rounded-lg shadow-lg shadow-primary/20 transition-all flex items-center gap-2"
           >
             Create Ticket
           </button>
         </div>
+        </form>
       </div>
     </div>
   );
